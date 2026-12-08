@@ -7,14 +7,12 @@
 <meta name="description" content="bigmo - over my dead body">
 <meta property="og:title" content="bigmo">
 <title>AMV 3D - Over My Dead Body</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Inter:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:I8;src:url(I8.woff) format('woff')}
-@font-face{font-family:I8i;src:url(I8I.woff) format('woff')}
-@font-face{font-family:I7;src:url(I7.woff) format('woff')}
-@font-face{font-family:Ant;src:url(ANT.woff) format('woff')}
-@font-face{font-family:Hand;src:url(HAND.woff) format('woff')}
 :root{--bg:#0b0b0d;--fg:#f2f2f2}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:I7,system-ui,sans-serif}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;font-weight:700}
 body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 #wrap{position:relative;width:min(100vw,100vh);aspect-ratio:1/1;overflow:hidden}
 #stage{contain:strict;position:absolute;left:0;top:0;width:1080px;height:1080px;transform-origin:0 0;overflow:hidden;background:#000;will-change:transform}
@@ -36,7 +34,7 @@ body{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pb1{background-image:url(pb1.jpg)}
 .pb2{background-image:url(pb2.jpg)}
 .pb3{background-image:url(pb3.jpg)}
-#wm{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-family:I7;font-size:28px;letter-spacing:.3em;color:#fff;opacity:.45;mix-blend-mode:difference;pointer-events:none}
+#wm{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-family:'Inter',sans-serif;font-weight:700;font-size:28px;letter-spacing:.3em;color:#fff;opacity:.45;mix-blend-mode:difference;pointer-events:none}
 #ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.55);cursor:pointer;transition:opacity .3s;z-index:5}
 #ov.hide{opacity:0;pointer-events:none}
 #btn{width:84px;height:84px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -63,6 +61,15 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),
 const mc=document.createElement('canvas').getContext('2d');
 const Q=(Math.min(screen.width,screen.height)<700||navigator.hardwareConcurrency<=4)?.65:1;
 
+const FONT_MAP={
+  I8:"font-family:'Inter',sans-serif;font-weight:800;font-style:normal;",
+  I8i:"font-family:'Inter',sans-serif;font-weight:800;font-style:italic;",
+  I7:"font-family:'Inter',sans-serif;font-weight:700;font-style:normal;",
+  Ant:"font-family:'Anton',sans-serif;font-weight:400;font-style:normal;",
+  Hand:"font-family:'Caveat',cursive;font-weight:700;font-style:normal;"
+};
+const fCss=f=>FONT_MAP[f]||`font-family:${f};`;
+
 /* ---- builders ---- */
 const L=(inner,css='')=>`<div class="L" style="${css}">${inner}</div>`;
 const fill=css=>`<div class="L" style="${css}"></div>`;
@@ -84,7 +91,7 @@ function mbAn(o,inner,n,dx,dy,dz=0){
 
 function tx(str,o={}){
   const{size=120,font='I8',color='#fff',depth=0,dcol='#333',dstep=1.6,glow=0,gcol=null,ls=-.045,blur=0,grad=null,stroke=null,align='c',css=''}=o;
-  const base=`font-family:${font};font-size:${size}px;letter-spacing:${ls}em;`,tr=align=='l'?'translate3d(0,-50%,0)':'translate3d(-50%,-50%,0)';
+  const base=`${fCss(font)}font-size:${size}px;letter-spacing:${ls}em;`,tr=align=='l'?'translate3d(0,-50%,0)':'translate3d(-50%,-50%,0)';
   let h='';
   const dq=Math.ceil(depth*Q),ds=depth?dstep*depth/dq:0;
   for(let k=dq;k>=1;k--)h+=`<div class="cc tx" style="transform:${tr} translateZ(${F(-k*ds)}px);${base}color:${dcol};">${str}</div>`;
@@ -132,13 +139,13 @@ function ring(col,o={}){
 
 function cyl(str,o={}){
   const{R=600,size=70,font='I7',color='#fff',glow=0,gcol='rgba(255,255,255,.6)',ls=-.03,vis=1e9,stroke=null}=o;
-  mc.font=`${size}px ${font}`;
+  mc.font=font==='I8'||font==='I7'?`800 ${size}px Inter`:`${size}px Inter`;
   const ws=[...str].map(ch=>mc.measureText(ch).width+ls*size);
   const tot=ws.reduce((a,b)=>a+b,0);let acc=-tot/2,h='';
   [...str].forEach((ch,i)=>{
     const a=(acc+ws[i]/2)/R;acc+=ws[i];
     if(i>=vis||ch==' ')return;
-    h+=`<div class="cc tx" style="transform:translate3d(-50%,-50%,0) rotateY(${F(a,4)}rad) translateZ(${R}px);font-family:${font};font-size:${size}px;color:${color};${glow?`text-shadow:0 0 ${glow}px ${gcol};`:''}${stroke?`-webkit-text-stroke:${stroke};`:''}">${ch}</div>`;
+    h+=`<div class="cc tx" style="transform:translate3d(-50%,-50%,0) rotateY(${F(a,4)}rad) translateZ(${R}px);${fCss(font)}font-size:${size}px;color:${color};${glow?`text-shadow:0 0 ${glow}px ${gcol};`:''}${stroke?`-webkit-text-stroke:${stroke};`:''}">${ch}</div>`;
   });
   return h;
 }
@@ -149,7 +156,7 @@ function makePaper(){
   const gr=g.createLinearGradient(0,0,0,560);gr.addColorStop(0,'#f7f2e7');gr.addColorStop(1,'#e6decb');g.fillStyle=gr;g.fillRect(0,0,820,560);
   g.strokeStyle='rgba(80,110,170,.28)';g.lineWidth=1.5;for(let y=88;y<560;y+=55){g.beginPath();g.moveTo(0,y);g.lineTo(820,y);g.stroke()}
   g.strokeStyle='rgba(200,60,60,.35)';g.beginPath();g.moveTo(62,0);g.lineTo(62,560);g.stroke();
-  g.fillStyle='#253064';g.font='40px Hand';const words=['30-day','notice'];
+  g.fillStyle='#253064';g.font='700 44px Caveat, cursive';const words=['30-day','notice'];
   for(let l=0;l<9;l++){let xx=78+rnd()*20;const y=80+l*55;let k=l%2;while(xx<790){const w=words[k++%2];for(const ch of w){g.save();g.translate(xx,y+(rnd()-.5)*5);g.rotate((rnd()-.5)*.18);g.fillText(ch,0,0);g.restore();xx+=g.measureText(ch).width*(.95+rnd()*.12)}xx+=24+rnd()*10}}
   document.documentElement.style.setProperty('--pp',`url(${c.toDataURL('image/jpeg',.9)})`);
 }
@@ -218,7 +225,7 @@ function scene(t){
       const PO={rx:lerp(40,20,p)+Math.sin(lt*2)*2,ry:lerp(-55,-12,p)+lt*6,rz:lerp(-16,-6,p),z:lerp(-200,40,p)+lt*40,y:20};
       h+=L(an(PO,paper(lt,p)));
       h+=L(an(PO,an({z:lerp(190,60,p),rz:-7+Math.sin(lt*4)*1.5,y:10+Math.sin(lt*3)*6,rx:Math.sin(lt*3.5)*6,s:pop(lt-.1,.15)},
-        tx('30-DAY NOTICE',{size:135,font:'Ant',ls:0,color:'#e3211c',depth:12,dstep:2,dcol:'#5e0808',stroke:'2px #ffd9d9'}))));
+        tx('30-DAY NOTICE',{size:135,font:'Ant',ls:.02,color:'#e3211c',depth:12,dstep:2,dcol:'#5e0808',stroke:'2px #ffd9d9'}))));
       h+=fill('background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.12),rgba(0,0,0,0) 60%)');
       return[h,0];
     }
@@ -455,7 +462,6 @@ function now(){
   if(useClock)return(performance.now()-t0)/1000;
   const perfT=(performance.now()-t0)/1000;
   const auT=au.currentTime;
-  // Koreksi drift hanya jika selisih audio > 45ms agar gerakan tetap 60/120fps mulus
   if(Math.abs(perfT-auT)>.045){t0=performance.now()-auT*1000;return auT}
   return perfT;
 }
@@ -486,7 +492,7 @@ ov.addEventListener('click',()=>{
 
 window.renderAt=render;
 Promise.all([
-  ...['I8','I8i','I7','Ant','Hand'].map(f=>document.fonts.load(`100px ${f}`)),
+  document.fonts.ready,
   ...['p0','p1','p2','p3','p4','p5','p6','pb1','pb2','pb3'].map(n=>{const i=new Image();i.src=n+'.jpg';return i.decode().catch(()=>{})})
 ]).then(()=>{
   makePaper();
